@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BookDuel 🇨🇲</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#07070f;--card:#131320;--sur:#0f0f1e;--gold:#f5c842;--green:#2ecc8a;--red:#e84a5f;--pur:#a855f7;--txt:#f0ece0;--mut:#7a7a9a;--brd:#ffffff11}
+body{background:var(--bg);color:var(--txt);font-family:'Trebuchet MS',sans-serif;min-height:100vh;padding-bottom:80px}
+nav{background:var(--sur);border-bottom:1px solid #f5c84222;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:200}
+.logo{display:flex;align-items:center;gap:9px;cursor:pointer}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,#f5c842,#a855f7);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.logo-name{font-weight:900;font-size:19px;color:#f5c842}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--sur);border-top:1px solid var(--brd);display:flex;z-index:200}
+.bi{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:10px 0 14px}
+.bi .ic{font-size:20px;color:var(--mut)}
+.bi .lb{font-size:10px;color:var(--mut);font-weight:600}
+.bi.on .ic,.bi.on .lb{color:#f5c842}
+.page{display:none}.page.on{display:block}
+.sec{padding:16px 16px 0}
+.stitle{font-size:15px;font-weight:800;margin-bottom:14px}
+.card{background:var(--card);border:1px solid #f5c84233;border-radius:18px;padding:16px;margin-bottom:14px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#f5c842,#a855f7)}
+.badge{display:inline-block;background:#f5c842;color:#000;font-size:9px;font-weight:800;letter-spacing:2px;padding:3px 10px;border-radius:99px;margin-bottom:8px}
+.badge.off{background:#a855f7;color:#fff}
+.dbooks{display:grid;grid-template-columns:1fr 36px 1fr;gap:8px;align-items:center}
+.bside{background:#ffffff06;border-radius:12px;padding:11px;text-align:center}
+.vsb{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#f5c842,#a855f7);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;color:#fff}
+.dact{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn{padding:13px 18px;border-radius:12px;font-weight:800;font-size:13px;cursor:pointer;border:none;width:100%;margin-top:10px;display:block;text-align:center}
+.bgold{background:linear-gradient(135deg,#f5c842,#d9a810);color:#000}
+.bgreen{background:linear-gradient(135deg,#2ecc8a,#1ab870);color:#fff}
+.bout{background:transparent;border:1px solid #f5c84255;color:#f5c842}
+.sm{padding:9px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;border:none;width:100%;text-align:center}
+.fg{margin-bottom:14px}
+.fl{display:block;font-size:10px;color:var(--mut);letter-spacing:1px;font-weight:700;margin-bottom:7px;text-transform:uppercase}
+.fi{width:100%;background:var(--card);border:1px solid #f5c84233;border-radius:11px;padding:13px 15px;color:var(--txt);font-size:14px;font-family:inherit;outline:none}
+.fi:focus{border-color:#f5c84288}
+.fi::placeholder{color:var(--mut)}
+textarea.fi{resize:vertical;min-height:75px}
+.overlay{display:none;position:fixed;inset:0;background:#000000cc;z-index:500;align-items:flex-end}
+.overlay.on{display:flex}
+.modal{background:var(--sur);border-radius:22px 22px 0 0;width:100%;max-height:92vh;overflow-y:auto;padding:22px 18px 40px}
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-120px);background:#2ecc8a;color:#fff;padding:11px 22px;border-radius:99px;font-weight:700;font-size:13px;z-index:1000;transition:transform .3s;white-space:nowrap;max-width:90vw;text-align:center}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.toast.err{background:#e84a5f}
+.spin{width:28px;height:28px;border:3px solid var(--brd);border-top-color:#f5c842;border-radius:50%;animation:sp .8s linear infinite;margin:30px auto;display:block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.srow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:0 16px 16px}
+.sc{background:var(--card);border:1px solid var(--brd);border-radius:13px;padding:13px;text-align:center}
+.sn{font-size:22px;font-weight:900;color:#f5c842}
+.sl{font-size:10px;color:var(--mut);margin-top:3px}
+.empty{text-align:center;padding:36px 16px;color:var(--mut);font-size:13px;line-height:1.8}
+.chkbox{background:var(--card);border:2px solid #f5c84233;border-radius:12px;padding:14px 15px;display:flex;align-items:center;gap:14px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .2s,background .2s}
+.chkbox.on{border-color:#f5c842;background:#f5c84211}
+.chkdot{width:24px;height:24px;min-width:24px;border-radius:6px;border:2px solid var(--mut);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#000;transition:all .2s;pointer-events:none}
+.chkdot.on{background:#f5c842;border-color:#f5c842}
+.pdot{height:4px;flex:1;border-radius:99px;cursor:pointer;transition:background .2s}
+</style>
+</head>
+<body>
+
+<div class="toast" id="TT"></div>
+<nav id="topnav" style="display:none">
+  <div class="logo" onclick="go('accueil')"><div class="logo-icon">⚔️</div><span class="logo-name">BookDuel</span></div>
+  <div id="nav-r"></div>
+</nav>
+<div class="bnav" id="bnav" style="display:none">
+  <div class="bi" id="bn-accueil" onclick="go('accueil')"><div class="ic">🏠</div><div class="lb">Accueil</div></div>
+  <div class="bi" id="bn-duels" onclick="go('duels')"><div class="ic">⚔️</div><div class="lb">Duels</div></div>
+  <div class="bi" id="bn-publier" onclick="go('publier')"><div class="ic">✍️</div><div class="lb">Publier</div></div>
+  <div class="bi" id="bn-profil" onclick="go('profil')"><div class="ic">👤</div><div class="lb">Profil</div></div>
+</div>
+
+<!-- LANDING -->
+<div class="page on" id="page-landing">
+  <div style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:40px 18px;text-align:center;background:linear-gradient(160deg,#0f0f20,#07070f)">
+    <div style="font-size:56px;margin-bottom:16px">⚔️📖</div>
+    <div style="display:inline-block;background:#f5c84222;color:#f5c842;border:1px solid #f5c84244;padding:5px 14px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:2px;margin-bottom:16px">🇨🇲 LITTÉRATURE CAMEROUNAISE</div>
+    <h1 style="font-size:28px;font-weight:900;line-height:1.2;margin-bottom:12px">Les livres s'affrontent.<br><span style="color:#f5c842">Tu choisis le meilleur.</span></h1>
+    <p style="color:var(--mut);font-size:13px;line-height:1.8;max-width:300px;margin:0 auto 26px">Achète un livre et soutiens ton auteur favori dans la première plateforme de duels littéraires d'Afrique.</p>
+    <div style="display:flex;flex-direction:column;gap:10px;max-width:280px;margin:0 auto">
+      <button class="btn bgold" style="margin:0" onclick="showM('m-reg')">🚀 Rejoindre BookDuel</button>
+      <button class="btn bout" style="margin:0" onclick="showM('m-log')">J'ai déjà un compte</button>
+      <button class="btn" style="margin:0;background:#ffffff10;color:var(--mut)" onclick="go('duels');showUI()">👁 Voir les duels sans compte</button>
+    </div>
+    <div class="srow" style="margin-top:30px">
+      <div class="sc"><div class="sn">60%</div><div class="sl">Au gagnant</div></div>
+      <div class="sc"><div class="sn">30%</div><div class="sl">Au perdant</div></div>
+      <div class="sc"><div class="sn">10%</div><div class="sl">Plateforme</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ACCUEIL -->
+<div class="page" id="page-accueil">
+  <div style="background:linear-gradient(180deg,var(--sur),var(--bg));padding:26px 16px 18px;text-align:center;border-bottom:1px solid #f5c84222">
+    <div style="font-size:9px;color:#f5c842;letter-spacing:2px;font-weight:800;margin-bottom:7px">⚔️ DUELS EN COURS</div>
+    <h2 style="font-size:21px;font-weight:900;margin-bottom:5px">Bienvenue sur <span style="color:#f5c842">BookDuel</span></h2>
+    <p style="color:var(--mut);font-size:12px">Lis, achète, soutiens la littérature camerounaise</p>
+  </div>
+  <div class="srow" style="margin-top:14px">
+    <div class="sc"><div class="sn" id="s-d">0</div><div class="sl">Duels actifs</div></div>
+    <div class="sc"><div class="sn" id="s-a">0</div><div class="sl">Auteurs</div></div>
+    <div class="sc"><div class="sn" id="s-l">0</div><div class="sl">Livres</div></div>
+  </div>
+  <div class="sec">
+    <div class="stitle">🔥 Duels en cours</div>
+    <div id="acc-d"><span class="spin"></span></div>
+    <button class="btn bout" onclick="go('duels')">Voir tous les duels →</button>
+  </div>
+  <div class="sec" style="padding-bottom:20px;margin-top:4px">
+    <div class="stitle">💰 Répartition des gains</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+      <div class="sc"><div class="sn" style="color:#f5c842">60%</div><div class="sl">🏆 Gagnant</div></div>
+      <div class="sc"><div class="sn" style="color:#2ecc8a">30%</div><div class="sl">📚 Perdant</div></div>
+      <div class="sc"><div class="sn" style="color:#a855f7">10%</div><div class="sl">⚙️ Plateforme</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- DUELS -->
+<div class="page" id="page-duels">
+  <div class="sec"><div class="stitle" style="margin-top:8px">⚔️ Tous les duels</div><div id="all-d"><span class="spin"></span></div></div>
+</div>
+
+<!-- PUBLIER -->
+<div class="page" id="page-publier">
+  <div class="sec"><div class="stitle" style="margin-top:8px">✍️ Publier mon livre</div><div id="pub-c"><span class="spin"></span></div></div>
+</div>
+
+<!-- PROFIL -->
+<div class="page" id="page-profil"><div id="pro-c"><span class="spin"></span></div></div>
+
+<!-- MODAL INSCRIPTION -->
+<div class="overlay" id="m-reg">
+  <div class="modal">
+    <div style="font-size:19px;font-weight:900;margin-bottom:4px">🚀 Créer un compte</div>
+    <div style="color:var(--mut);font-size:13px;margin-bottom:20px">Rejoins la communauté BookDuel</div>
+    <div class="fg"><label class="fl">Nom complet</label><input class="fi" id="r-nom" type="text" placeholder="Ex: Amina Kouyaté"></div>
+    <div class="fg"><label class="fl">Email</label><input class="fi" id="r-email" type="email" placeholder="ton@email.com"></div>
+    <div class="fg"><label class="fl">Mot de passe (min. 8 caractères)</label><input class="fi" id="r-pass" type="password" placeholder="••••••••"></div>
+    <div class="fg">
+      <label class="fl">Tu es auteur ?</label>
+      <div class="chkbox" id="chkbox" onclick="toggleChk()">
+        <div class="chkdot" id="chkdot"></div>
+        <div>
+          <div style="font-weight:700;font-size:13px">Je suis auteur ✍️</div>
+          <div style="color:var(--mut);font-size:12px;margin-top:2px">Je veux publier mes livres et participer aux duels</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn bgold" onclick="inscrire()">Créer mon compte</button>
+    <div style="text-align:center;margin-top:12px;font-size:13px;color:var(--mut)">Déjà un compte ? <span style="color:#f5c842;cursor:pointer;font-weight:700" onclick="hideM('m-reg');showM('m-log')">Se connecter</span></div>
+    <div style="text-align:center;margin-top:10px"><span style="color:var(--mut);font-size:12px;cursor:pointer" onclick="hideM('m-reg')">✕ Fermer</span></div>
+  </div>
+</div>
+
+<!-- MODAL CONNEXION -->
+<div class="overlay" id="m-log">
+  <div class="modal">
+    <div style="font-size:19px;font-weight:900;margin-bottom:4px">👋 Se connecter</div>
+    <div style="color:var(--mut);font-size:13px;margin-bottom:20px">Bon retour sur BookDuel</div>
+    <div class="fg"><label class="fl">Email</label><input class="fi" id="l-email" type="email" placeholder="ton@email.com"></div>
+    <div class="fg"><label class="fl">Mot de passe</label><input class="fi" id="l-pass" type="password" placeholder="••••••••"></div>
+    <button class="btn bgold" onclick="connecter()">Se connecter</button>
+    <div style="text-align:center;margin-top:10px"><span style="color:var(--mut);font-size:12px;cursor:pointer;text-decoration:underline" onclick="hideM('m-log');showM('m-reset')">🔑 Mot de passe oublié ?</span></div>
+    <div style="text-align:center;margin-top:10px;font-size:13px;color:var(--mut)">Pas de compte ? <span style="color:#f5c842;cursor:pointer;font-weight:700" onclick="hideM('m-log');showM('m-reg')">S'inscrire</span></div>
+    <div style="text-align:center;margin-top:10px"><span style="color:var(--mut);font-size:12px;cursor:pointer" onclick="hideM('m-log')">✕ Fermer</span></div>
+  </div>
+</div>
+
+<!-- MODAL RESET MOT DE PASSE -->
+<div class="overlay" id="m-reset">
+  <div class="modal">
+    <div style="font-size:19px;font-weight:900;margin-bottom:4px">🔑 Mot de passe oublié</div>
+    <div style="color:var(--mut);font-size:13px;margin-bottom:20px">On t'envoie un lien de récupération par email</div>
+    <div class="fg"><label class="fl">Ton email</label><input class="fi" id="reset-email" type="email" placeholder="ton@email.com"></div>
+    <button class="btn bgold" onclick="envoyerReset()">📧 Envoyer le lien</button>
+    <div style="text-align:center;margin-top:12px"><span style="color:var(--mut);font-size:12px;cursor:pointer" onclick="hideM('m-reset');showM('m-log')">← Retour connexion</span></div>
+  </div>
+</div>
+
+<!-- MODAL EXTRAIT -->
+<div class="overlay" id="m-ext">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+      <div>
+        <div style="font-size:9px;color:#f5c842;letter-spacing:2px;font-weight:800">EXTRAIT GRATUIT · 5 PAGES</div>
+        <div style="font-weight:800;font-size:16px;margin-top:3px" id="ext-t"></div>
+        <div style="color:var(--mut);font-size:12px" id="ext-a"></div>
+      </div>
+      <span style="font-size:22px;cursor:pointer;color:var(--mut)" onclick="hideM('m-ext')">✕</span>
+    </div>
+    <div style="display:flex;gap:5px;margin-bottom:14px" id="ext-bar"></div>
+    <div id="ext-txt" style="font-family:Georgia,serif;font-size:14px;line-height:1.9;white-space:pre-line"></div>
+    <div id="ext-nav" style="display:flex;gap:8px;margin-top:16px"></div>
+    <div id="ext-wall"></div>
+  </div>
+</div>
+
+<!-- MODAL ACHAT -->
+<div class="overlay" id="m-buy">
+  <div class="modal">
+    <div style="font-size:19px;font-weight:900;margin-bottom:4px">💳 Acheter ce livre</div>
+    <div style="color:var(--mut);font-size:13px;margin-bottom:16px">Suis les étapes pour finaliser ton achat</div>
+    <div id="buy-i" style="background:var(--card);border-radius:13px;padding:14px;margin-bottom:14px"></div>
+
+    <!-- ÉTAPE 1 : Envoyer l'argent -->
+    <div style="background:#f5c84215;border:1px solid #f5c84233;border-radius:13px;padding:16px;margin-bottom:14px">
+      <div style="color:#f5c842;font-weight:800;font-size:13px;margin-bottom:10px">📱 Étape 1 — Envoie le paiement</div>
+      <div style="color:var(--mut);font-size:12px;margin-bottom:12px;line-height:1.7">Envoie le montant exact par MTN MoMo au numéro ci-dessous :</div>
+      <div style="background:var(--card);border-radius:10px;padding:14px;text-align:center;margin-bottom:10px">
+        <div style="font-size:11px;color:var(--mut);margin-bottom:4px">NUMÉRO MTN MoMo</div>
+        <div style="font-size:24px;font-weight:900;color:#f5c842;letter-spacing:2px">671 545 708</div>
+        <div style="font-size:13px;color:var(--mut);margin-top:4px">Simon</div>
+      </div>
+      <div style="background:var(--card);border-radius:10px;padding:12px;text-align:center">
+        <div style="font-size:11px;color:var(--mut);margin-bottom:4px">MONTANT À ENVOYER</div>
+        <div style="font-size:22px;font-weight:900;color:#2ecc8a" id="buy-montant">— FCFA</div>
+      </div>
+    </div>
+
+    <!-- ÉTAPE 2 : Coller la référence -->
+    <div style="background:#2ecc8a15;border:1px solid #2ecc8a33;border-radius:13px;padding:16px;margin-bottom:14px">
+      <div style="color:#2ecc8a;font-weight:800;font-size:13px;margin-bottom:10px">✅ Étape 2 — Entre ta référence de transaction</div>
+      <div style="color:var(--mut);font-size:12px;margin-bottom:10px;line-height:1.7">Après le paiement, MTN t'envoie un SMS avec une référence. Copie-la ici :</div>
+      <input class="fi" id="ref-transaction" type="text" placeholder="Ex: MP250530.1234.A56789" style="margin-bottom:0">
+    </div>
+
+    <div style="background:#ffffff08;border-radius:11px;padding:12px;margin-bottom:14px;font-size:12px;color:var(--mut);line-height:1.7">
+      💰 <strong style="color:#f5c842">60%</strong> au gagnant · <strong style="color:#2ecc8a">30%</strong> au perdant · <strong style="color:#a855f7">10%</strong> plateforme
+    </div>
+
+    <button class="btn bgold" id="buy-btn" onclick="confirmerAchat()">✅ Confirmer mon achat</button>
+    <div style="background:#a855f715;border:1px solid #a855f733;border-radius:10px;padding:10px;margin-top:10px;font-size:11px;color:var(--mut);text-align:center;line-height:1.6">
+      🔒 Ton achat sera vérifié et le livre débloqué sous <strong style="color:var(--txt)">30 minutes</strong>
+    </div>
+    <div style="text-align:center;margin-top:12px"><span style="color:var(--mut);font-size:12px;cursor:pointer" onclick="hideM('m-buy')">✕ Annuler</span></div>
+  </div>
+</div>
+
+<!-- MODAL PARTAGE -->
+<div class="overlay" id="m-share">
+  <div class="modal">
+    <div style="font-size:19px;font-weight:900;margin-bottom:4px">🎉 Livre soumis avec succès !</div>
+    <div style="color:var(--mut);font-size:13px;margin-bottom:18px">Partage ce lien pour que les gens achètent ton livre</div>
+    <div style="background:#2ecc8a15;border:1px solid #2ecc8a44;border-radius:14px;padding:16px;margin-bottom:16px;text-align:center">
+      <div style="font-size:30px;margin-bottom:8px">🔗</div>
+      <div style="font-size:11px;color:#2ecc8a;font-weight:700;margin-bottom:10px;letter-spacing:1px">TON LIEN DE PARTAGE</div>
+      <div id="share-url" style="background:var(--card);border:1px solid #2ecc8a33;border-radius:10px;padding:11px;font-size:11px;color:var(--txt);word-break:break-all;font-family:monospace;margin-bottom:12px;text-align:left"></div>
+      <button class="btn bgreen" style="margin:0" onclick="copyLink()">📋 Copier le lien</button>
+    </div>
+    <div style="background:var(--card);border-radius:11px;padding:13px;font-size:12px;color:var(--mut);line-height:1.7;margin-bottom:14px">
+      💡 <strong style="color:var(--txt)">Comment l'utiliser ?</strong><br>
+      Envoie ce lien sur WhatsApp, Instagram, TikTok. Chaque personne qui achète soutient ton livre dans le duel !
+    </div>
+    <button class="btn bgold" onclick="hideM('m-share');go('duels')">Voir mon duel ⚔️</button>
+  </div>
+</div>
+
+<script>
+const BASE='https://wlhhospyoaqjmgjnhgro.supabase.co';
+const KEY='sb_publishable_4fNXjYJk4S9IwaP6zx_fMQ_TsHy-Mej';
+let user=null,profil=null,tok=null,curPage='landing',buyData=null,isAuteur=false,ePages=[],eIdx=0;
+
+const DEMO=[
+  "Le soleil se levait sur la savane comme une plaie ouverte dans le ciel. Mariama avait quinze ans et déjà elle portait le poids de trois générations sur ses épaules étroites.\n\nElle regardait les herbes hautes onduler sous le vent chaud du matin, ses pieds nus dans la poussière rouge.",
+  "— Mariama ! Tu rêves encore ?\n\nLa voix de sa grand-mère traversa la cour comme un coup de fouet. Vieille Koumba n'avait jamais eu la patience des tendresses inutiles.\n\n— Je regardais les oiseaux, Mamy.\n— Les oiseaux ne te nourriront pas.",
+  "C'est ce matin-là que tout commença. Pas à cause des oiseaux. Mais à cause de l'homme qui arriva au village à dos de mobylette, une mallette noire sur le porte-bagage.\n\nIl apportait une lettre qui allait changer le destin de Mariama pour toujours.",
+  "Vieille Koumba lut la lettre trois fois. Puis elle la plia et dit simplement :\n\n— Prépare tes affaires.\n\nMariama ne demanda pas pourquoi. Dans sa famille, on n'interrogeait pas Vieille Koumba.",
+  "La savane ne lui avait jamais semblé aussi belle que ce soir-là.\n\nElle ne savait pas encore où elle allait. Mais elle savait que rien ne serait plus jamais pareil.\n\n━━━━━━━━━━━━━━\n✋ Fin de l'extrait gratuit\nAchetez le livre pour lire la suite !"
+];
+
+async function req(path,method,body,auth){
+  const h={'Content-Type':'application/json','apikey':KEY};
+  if(auth&&tok)h['Authorization']='Bearer '+tok;
+  const o={method:method||'GET',headers:h};
+  if(body)o.body=JSON.stringify(body);
+  const r=await fetch(BASE+path,o);
+  let d;try{d=await r.json()}catch(e){d={}}
+  if(!r.ok){
+    const msg=d.msg||d.message||d.error_description||d.error||'';
+    if(msg.includes('JWT')&&msg.includes('exp')){
+      // Token expiré - on essaie de rafraîchir
+      const refreshed=await tryRefresh();
+      if(refreshed){
+        // Relance la requête avec le nouveau token
+        h['Authorization']='Bearer '+tok;
+        const r2=await fetch(BASE+path,{method:method||'GET',headers:h,body:body?JSON.stringify(body):undefined});
+        let d2;try{d2=await r2.json()}catch(e){d2={}}
+        if(!r2.ok)throw new Error(d2.msg||d2.message||'Erreur');
+        return d2;
+      }else{relogin();throw new Error('Session expirée, reconnecte-toi');}
+    }
+    throw new Error(msg||'Erreur '+r.status);
+  }
+  return d;
+}
+
+async function dbq(table,method,body,qs){
+  const h={'Content-Type':'application/json','apikey':KEY,'Prefer':'return=representation'};
+  if(tok)h['Authorization']='Bearer '+tok;
+  const o={method:method||'GET',headers:h};
+  if(body)o.body=JSON.stringify(body);
+  const r=await fetch(BASE+'/rest/v1/'+table+(qs||''),o);
+  if(r.status===204)return[];
+  let d;try{d=await r.json()}catch(e){d=[]}
+  if(!r.ok){
+    const msg=(d.message||d.error||'');
+    if((msg.includes('JWT')||msg.includes('expired')||r.status===401)){
+      const refreshed=await tryRefresh();
+      if(refreshed){
+        h['Authorization']='Bearer '+tok;
+        const r2=await fetch(BASE+'/rest/v1/'+table+(qs||''),{method:method||'GET',headers:h,body:body?JSON.stringify(body):undefined});
+        if(r2.status===204)return[];
+        let d2;try{d2=await r2.json()}catch(e){d2=[]}
+        if(!r2.ok)throw new Error(d2.message||'Erreur DB');
+        return Array.isArray(d2)?d2:[d2];
+      }else{relogin();throw new Error('Session expirée');}
+    }
+    throw new Error(msg||'Erreur DB '+r.status);
+  }
+  return Array.isArray(d)?d:[d];
+}
+
+function relogin(){
+  localStorage.removeItem('bd_s');
+  user=null;profil=null;tok=null;
+  document.getElementById('topnav').style.display='none';
+  document.getElementById('bnav').style.display='none';
+  showPage('landing');
+  toast('Session expirée, reconnecte-toi 🔐','err');
+}
+
+async function tryRefresh(){
+  try{
+    const s=localStorage.getItem('bd_s');
+    if(!s)return false;
+    const p=JSON.parse(s);
+    if(!p.rt)return false;
+    const d=await fetch(BASE+'/auth/v1/token?grant_type=refresh_token',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':KEY},
+      body:JSON.stringify({refresh_token:p.rt})
+    });
+    const j=await d.json();
+    if(j.access_token){
+      tok=j.access_token;
+      localStorage.setItem('bd_s',JSON.stringify({t:tok,rt:j.refresh_token||p.rt,u:user}));
+      return true;
+    }
+    return false;
+  }catch(e){return false}
+}
+
+async function init(){
+  const s=localStorage.getItem('bd_s');
+  if(s){try{const p=JSON.parse(s);tok=p.t;user=p.u;await loadPro();showUI();go('accueil')}catch(e){localStorage.removeItem('bd_s');showPage('landing')}}
+  else showPage('landing');
+  loadStats();
+  checkMatchAuto();
+}
+
+async function loadPro(){try{const d=await dbq('profils','GET',null,'?id=eq.'+user.id);profil=d[0]||null}catch(e){}}
+
+function showUI(){
+  document.getElementById('topnav').style.display='flex';
+  document.getElementById('bnav').style.display='flex';
+  document.getElementById('nav-r').innerHTML=`<button style="background:#f5c842;color:#000;border:none;padding:7px 13px;border-radius:99px;font-weight:800;font-size:12px;cursor:pointer" onclick="go('profil')">${(profil?.nom||'Profil').split(' ')[0]}</button>`;
+}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.getElementById('page-'+id).classList.add('on');
+  curPage=id;window.scrollTo(0,0);
+  ['accueil','duels','publier','profil'].forEach(p=>document.getElementById('bn-'+p)?.classList.toggle('on',p===id));
+}
+
+function go(pg){
+  if(!user&&['publier','profil'].includes(pg)){toast('Connecte-toi d\'abord 🔐','err');showM('m-log');return}
+  showPage(pg);
+  if(pg==='accueil')loadAcc();
+  if(pg==='duels')loadDuels();
+  if(pg==='publier')renderPub();
+  if(pg==='profil')renderPro();
+}
+
+async function loadStats(){
+  try{
+    const[d,a,l]=await Promise.all([dbq('duels','GET',null,'?statut=eq.en_cours&select=id'),dbq('profils','GET',null,'?est_auteur=eq.true&select=id'),dbq('livres','GET',null,'?select=id')]);
+    document.getElementById('s-d').textContent=d.length;document.getElementById('s-a').textContent=a.length;document.getElementById('s-l').textContent=l.length;
+  }catch(e){}
+}
+
+async function loadAcc(){
+  try{
+    const data=await dbq('duels','GET',null,'?statut=eq.en_cours&select=*,la:livres!duels_livre_a_id_fkey(*,auteur:profils(nom)),lb:livres!duels_livre_b_id_fkey(*,auteur:profils(nom))&order=created_at.desc&limit=3');
+    document.getElementById('acc-d').innerHTML=data.length?data.map(rD).join(''):`<div class="empty">⚔️<br>Aucun duel en cours.<br>Sois le premier à publier !</div>`;
+    if(data.length)loadCounts(data);
+  }catch(e){document.getElementById('acc-d').innerHTML=`<div class="empty">📖<br>Aucun duel pour linstant</div>`}
+}
+
+async function loadDuels(){
+  try{
+    const data=await dbq('duels','GET',null,'?select=*,la:livres!duels_livre_a_id_fkey(*,auteur:profils(nom)),lb:livres!duels_livre_b_id_fkey(*,auteur:profils(nom))&order=created_at.desc&limit=20');
+    document.getElementById('all-d').innerHTML=data.length?data.map(rD).join(''):`<div class="empty">📖<br>Aucun duel pour l'instant.</div>`;
+    if(data.length)loadCounts(data);
+  }catch(e){document.getElementById('all-d').innerHTML=`<div class="empty">📖<br>Aucun duel pour linstant</div>`}
+}
+
+async function loadCounts(duels){
+  try{
+    const ids=duels.map(d=>d.id).join(',');
+    const ach=await dbq('achats','GET',null,'?duel_id=in.('+ids+')&select=livre_id,duel_id');
+    const cnt={};ach.forEach(a=>{const k=a.duel_id+':'+a.livre_id;cnt[k]=(cnt[k]||0)+1});
+    duels.forEach(d=>{
+      if(!d.la||!d.lb)return;
+      const ca=cnt[d.id+':'+d.la.id]||0,cb=cnt[d.id+':'+d.lb.id]||0;
+      const ea=document.getElementById('ca-'+d.id),eb=document.getElementById('cb-'+d.id);
+      if(ea)ea.textContent=ca+' achat'+(ca>1?'s':'');
+      if(eb)eb.textContent=cb+' achat'+(cb>1?'s':'');
+    });
+  }catch(e){}
+}
+
+function rD(d){
+  if(!d.la||!d.lb)return'';
+  const fin=new Date(d.date_fin),diff=fin-Date.now();
+  const j=Math.max(0,Math.floor(diff/86400000)),h=Math.max(0,Math.floor((diff%86400000)/3600000));
+  const timer=d.statut==='termine'?'Terminé':'⏱ '+j+'j '+h+'h';
+  const surl=location.href.split('#')[0]+'#duel-'+d.id;
+  return`<div class="card">
+    <span class="badge ${d.statut!=='en_cours'?'off':''}">${d.statut==='en_cours'?'EN COURS':'TERMINÉ'}</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div style="font-weight:800;font-size:14px">Duel #${d.id.slice(0,6).toUpperCase()}</div>
+      <div style="color:var(--mut);font-size:12px">${timer}</div>
+    </div>
+    <div class="dbooks">
+      <div class="bside" style="border:1px solid #2ecc8a33">
+        <div style="font-size:30px;margin-bottom:5px">📗</div>
+        <div style="font-weight:700;font-size:12px;margin-bottom:3px;line-height:1.3">${d.la.titre}</div>
+        <div style="color:var(--mut);font-size:11px;margin-bottom:5px">${d.la.auteur?.nom||'Auteur'}</div>
+        <div style="background:#2ecc8a22;color:#2ecc8a;font-weight:800;font-size:11px;padding:3px 7px;border-radius:6px;display:inline-block;margin-bottom:5px">${(d.la.prix_fcfa||0).toLocaleString()} FCFA</div>
+        <div style="font-size:11px;font-weight:700;color:#2ecc8a" id="ca-${d.id}">0 achat</div>
+      </div>
+      <div class="vsb">VS</div>
+      <div class="bside" style="border:1px solid #e84a5f33">
+        <div style="font-size:30px;margin-bottom:5px">📕</div>
+        <div style="font-weight:700;font-size:12px;margin-bottom:3px;line-height:1.3">${d.lb.titre}</div>
+        <div style="color:var(--mut);font-size:11px;margin-bottom:5px">${d.lb.auteur?.nom||'Auteur'}</div>
+        <div style="background:#e84a5f22;color:#e84a5f;font-weight:800;font-size:11px;padding:3px 7px;border-radius:6px;display:inline-block;margin-bottom:5px">${(d.lb.prix_fcfa||0).toLocaleString()} FCFA</div>
+        <div style="font-size:11px;font-weight:700;color:#e84a5f" id="cb-${d.id}">0 achat</div>
+      </div>
+    </div>
+    ${d.statut==='en_cours'?`
+    <div class="dact">
+      <button class="sm" style="background:transparent;border:1px solid #f5c84244;color:#f5c842" onclick="openExt('${d.la.id}','${d.la.titre}','${d.la.auteur?.nom||''}','${d.la.extrait_url||''}')">👁 Extrait A</button>
+      <button class="sm" style="background:transparent;border:1px solid #f5c84244;color:#f5c842" onclick="openExt('${d.lb.id}','${d.lb.titre}','${d.lb.auteur?.nom||''}','${d.lb.extrait_url||''}')">👁 Extrait B</button>
+      <button class="sm" style="background:linear-gradient(135deg,#2ecc8a,#1ab870);color:#fff" onclick="openBuy('${d.la.id}','${d.la.titre}','${d.la.auteur?.nom||''}',${d.la.prix_fcfa},'${d.id}')">🛒 Acheter A</button>
+      <button class="sm" style="background:linear-gradient(135deg,#e84a5f,#c03048);color:#fff" onclick="openBuy('${d.lb.id}','${d.lb.titre}','${d.lb.auteur?.nom||''}',${d.lb.prix_fcfa},'${d.id}')">🛒 Acheter B</button>
+    </div>
+    <div style="margin-top:10px;background:#ffffff06;border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:11px;color:var(--mut)">🔗 Partager ce duel</span>
+      <button onclick="copyTxt('${surl}')" style="background:#f5c84222;color:#f5c842;border:1px solid #f5c84244;padding:5px 12px;border-radius:99px;font-size:11px;font-weight:700;cursor:pointer">Copier le lien</button>
+    </div>`:''}
+  </div>`;
+}
+
+function openExt(id,titre,auteur,extraitUrl){
+  document.getElementById('ext-t').textContent=titre;
+  document.getElementById('ext-a').textContent=auteur;
+  var contenu=document.getElementById('ext-txt');
+  var nav=document.getElementById('ext-nav');
+  var wall=document.getElementById('ext-wall');
+  var bar=document.getElementById('ext-bar');
+  bar.innerHTML='';
+  wall.innerHTML='';
+  nav.innerHTML='';
+  if(extraitUrl&&extraitUrl.startsWith('http')){
+    // Affiche le vrai PDF
+    contenu.innerHTML='<div style="background:var(--card);border-radius:12px;overflow:hidden;margin-bottom:12px">'+
+      '<iframe src="'+extraitUrl+'" style="width:100%;height:420px;border:none;border-radius:12px" title="Extrait"></iframe>'+
+      '</div>'+
+      '<a href="'+extraitUrl+'" target="_blank" style="display:block;background:#ffffff10;color:var(--mut);text-align:center;padding:10px;border-radius:10px;font-size:12px;text-decoration:none;margin-bottom:12px">'+
+      '📄 Ouvrir le PDF dans le navigateur</a>';
+    wall.innerHTML='<div style="background:#f5c84215;border:1px solid #f5c84244;border-radius:14px;padding:18px;text-align:center">'+
+      '<div style="font-size:26px;margin-bottom:8px">&#128214;</div>'+
+      '<div style="font-weight:800;font-size:16px;margin-bottom:8px">Tu as lu les 5 premieres pages !</div>'+
+      '<p style="color:var(--mut);font-size:13px;margin-bottom:14px;line-height:1.7">Achete le livre complet pour lire la suite.</p>'+
+      '<button class="btn bgold" style="margin:0" onclick="hideM(String.fromCharCode(109,45,101,120,116))">&#128722; Acheter ce livre</button>'+
+      '</div>';
+  }else{
+    // Fallback demo si pas de PDF
+    ePages=DEMO;eIdx=0;
+    contenu.textContent='';
+    showExt();
+  }
+  showM('m-ext');
+}
+function showExt(){
+  const last=eIdx===ePages.length-1;
+  document.getElementById('ext-bar').innerHTML=ePages.map((_,i)=>`<div class="pdot" style="background:${i<=eIdx?'#f5c842':'#ffffff20'}" onclick="goP(${i})"></div>`).join('');
+  document.getElementById('ext-txt').textContent=ePages[eIdx];
+  const nav=document.getElementById('ext-nav'),wall=document.getElementById('ext-wall');
+  if(last){nav.innerHTML='';wall.innerHTML=`<div style="background:#f5c84215;border:1px solid #f5c84244;border-radius:14px;padding:18px;text-align:center;margin-top:14px"><div style="font-size:26px;margin-bottom:8px">📖</div><div style="font-weight:800;font-size:16px;margin-bottom:8px">La suite vous attend</div><p style="color:var(--mut);font-size:13px;margin-bottom:14px;line-height:1.7">Achetez le livre complet pour lire la suite et soutenir cet auteur dans le duel.</p><button class="btn bgold" style="margin:0">🛒 Acheter ce livre</button><div style="display:flex;justify-content:center;gap:7px;margin-top:10px;flex-wrap:wrap"><span style="background:#ffffff10;color:var(--mut);padding:3px 9px;border-radius:99px;font-size:11px">📱 MTN MoMo</span><span style="background:#ffffff10;color:var(--mut);padding:3px 9px;border-radius:99px;font-size:11px">🟠 Orange Money</span><span style="background:#ffffff10;color:var(--mut);padding:3px 9px;border-radius:99px;font-size:11px">💙 Wave</span></div></div>`}
+  else{wall.innerHTML='';var prevBtn=eIdx>0?'<button class="btn bout" style="flex:1;margin:0;padding:11px" onclick="goP('+(eIdx-1)+')">← Précédent</button>':'<div style="flex:1"></div>';nav.innerHTML=prevBtn+'<button class="btn bgold" style="flex:2;margin:0;margin-left:8px;padding:11px" onclick="goP('+(eIdx+1)+')">Page suivante →</button>';}
+}
+function goP(i){eIdx=i;showExt()}
+
+function openBuy(lid,titre,auteur,prix,did){
+  if(!user){toast('Connecte-toi pour acheter 🔐','err');showM('m-log');return}
+  buyData={lid,titre,auteur,prix,did};
+  document.getElementById('buy-i').innerHTML='<div style="display:flex;align-items:center;gap:12px"><div style="font-size:36px">📗</div><div><div style="font-weight:800;font-size:15px">'+titre+'</div><div style="color:var(--mut);font-size:12px">'+auteur+'</div></div></div>';
+  var m=document.getElementById('buy-montant');
+  if(m)m.textContent=(prix||0).toLocaleString()+' FCFA';
+  var ref=document.getElementById('ref-transaction');
+  if(ref)ref.value='';
+  showM('m-buy');
+}
+
+async function confirmerAchat(){
+  if(!buyData||!user)return;
+  var ref=document.getElementById('ref-transaction')?.value?.trim();
+  if(!ref){toast('Entre ta référence de transaction MTN !','err');return}
+  const btn=document.getElementById('buy-btn');btn.textContent='⏳ Envoi...';btn.disabled=true;
+  try{
+    await dbq('achats','POST',{
+      acheteur_id:user.id,
+      livre_id:buyData.lid,
+      duel_id:buyData.did,
+      montant:buyData.prix,
+      paiement_id:ref,
+      statut:'en_attente_verification'
+    });
+    hideM('m-buy');
+    toast('✅ Achat enregistré ! Vérification en cours...');
+    if(curPage==='accueil')loadAcc();
+    if(curPage==='duels')loadDuels();
+  }catch(e){toast('Erreur : '+e.message,'err')}
+  finally{btn.textContent='✅ Confirmer mon achat';btn.disabled=false}
+}
+
+function renderPub(){
+  const el=document.getElementById('pub-c');
+  if(!user){el.innerHTML='<div class="empty">&#128274;<br>Connecte-toi pour publier</div>';return}
+  if(!profil?.est_auteur){el.innerHTML='<div class="empty">&#9997;&#65039;<br><p style="margin-bottom:14px">Active le statut auteur pour publier</p><button class="btn bgold" style="max-width:200px;margin:0 auto" onclick="activerAuteur()">Devenir auteur</button></div>';return}
+  el.innerHTML=[
+    '<p style="color:var(--mut);font-size:13px;margin-bottom:16px;line-height:1.7">Soumets ton livre. Le système trouve automatiquement un adversaire pour un duel de 7 jours.</p>',
+    '<div class="fg"><label class="fl">Titre du livre</label><input class="fi" id="p-t" type="text" placeholder="Titre de ton livre"></div>',
+    '<div class="fg"><label class="fl">Description</label><textarea class="fi" id="p-d" placeholder="Resume de ton livre..."></textarea></div>',
+    '<div class="fg"><label class="fl">Genre</label><select class="fi" id="p-g"><option value="">Choisir...</option><option>Roman</option><option>Poesie</option><option>Conte</option><option>Thriller</option><option>Essai</option><option>Biographie</option><option>Nouvelle</option></select></div>',
+    '<div class="fg"><label class="fl">Prix (FCFA)</label><input class="fi" id="p-p" type="number" placeholder="Ex: 1500" min="500" max="10000"></div>',
+    '<div class="fg">',
+      '<label class="fl">PDF complet du livre</label>',
+      '<div style="background:var(--card);border:2px dashed #f5c84244;border-radius:11px;padding:16px;text-align:center;cursor:pointer" id="zone-pdf">',
+        '<div style="font-size:28px;margin-bottom:6px">&#128215;</div>',
+        '<div id="pdf-name" style="color:var(--mut);font-size:13px">Clique pour choisir ton PDF</div>',
+        '<input type="file" id="p-pdf" accept="application/pdf" style="display:none">',
+      '</div>',
+    '</div>',
+    '<div class="fg">',
+      '<label class="fl">Extrait gratuit (5 premieres pages)</label>',
+      '<div style="background:var(--card);border:2px dashed #2ecc8a44;border-radius:11px;padding:16px;text-align:center;cursor:pointer" id="zone-ext">',
+        '<div style="font-size:28px;margin-bottom:6px">&#128203;</div>',
+        '<div id="ext-fname" style="color:var(--mut);font-size:13px">Clique pour choisir extrait PDF</div>',
+        '<input type="file" id="p-ext" accept="application/pdf" style="display:none">',
+      '</div>',
+    '</div>',
+    '<div style="background:#2ecc8a15;border:1px solid #2ecc8a33;border-radius:11px;padding:12px;margin-bottom:16px;font-size:12px;color:var(--mut);line-height:1.7">',
+      '&#128161; <strong style="color:var(--txt)">Extrait</strong> = les 5 premieres pages que les lecteurs lisent gratuitement avant d achat.',
+    '</div>',
+    '<button class="btn bgold" id="pub-btn" onclick="soumettre()">&#9876;&#65039; Soumettre au duel</button>',
+    '<div id="upload-progress" style="display:none;margin-top:12px">',
+      '<div style="background:#ffffff15;border-radius:99px;height:8px;overflow:hidden">',
+        '<div id="upload-bar" style="height:100%;background:linear-gradient(90deg,#f5c842,#a855f7);border-radius:99px;width:0%;transition:width .3s"></div>',
+      '</div>',
+      '<div id="upload-txt" style="color:var(--mut);font-size:12px;text-align:center;margin-top:6px">Envoi en cours...</div>',
+    '</div>'
+  ].join('');
+  setTimeout(function(){
+    var pdfInput=document.getElementById('p-pdf');
+    var extInput=document.getElementById('p-ext');
+    var zonePdf=document.getElementById('zone-pdf');
+    var zoneExt=document.getElementById('zone-ext');
+    if(zonePdf)zonePdf.onclick=function(){pdfInput&&pdfInput.click()};
+    if(zoneExt)zoneExt.onclick=function(){extInput&&extInput.click()};
+    if(pdfInput)pdfInput.onchange=function(){
+      var f=pdfInput.files[0];
+      if(f){var n=document.getElementById('pdf-name');if(n){n.textContent='OK: '+f.name;n.style.color='#2ecc8a';}}
+    };
+    if(extInput)extInput.onchange=function(){
+      var f=extInput.files[0];
+      if(f){var n=document.getElementById('ext-fname');if(n){n.textContent='OK: '+f.name;n.style.color='#2ecc8a';}}
+    };
+  },100);
+}
+
+
+function setProgress(pct,txt){
+  var div=document.getElementById('upload-progress');
+  var bar=document.getElementById('upload-bar');
+  var label=document.getElementById('upload-txt');
+  if(div)div.style.display='block';
+  if(bar)bar.style.width=pct+'%';
+  if(label)label.textContent=txt;
+}
+
+async function uploadFile(file,bucket,path){
+  var res=await fetch(BASE+'/storage/v1/object/'+bucket+'/'+path,{
+    method:'POST',
+    headers:{'apikey':KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/pdf','x-upsert':'true'},
+    body:file
+  });
+  if(!res.ok){var e=await res.json();throw new Error(e.message||'Erreur upload')}
+  return BASE+'/storage/v1/object/public/'+bucket+'/'+path;
+}
+
+async function soumettre(){
+  const t=document.getElementById('p-t')?.value?.trim(),d=document.getElementById('p-d')?.value?.trim(),g=document.getElementById('p-g')?.value,p=parseInt(document.getElementById('p-p')?.value);
+  const pdfFile=document.getElementById('p-pdf')?.files[0];
+  const extFile=document.getElementById('p-ext')?.files[0];
+  if(!t||!g||!p){toast('Remplis tous les champs !','err');return}
+  if(!pdfFile){toast('Ajoute le PDF complet de ton livre !','err');return}
+  if(!extFile){toast('Ajoute l\'extrait PDF (5 pages) !','err');return}
+  const btn=document.getElementById('pub-btn');btn.textContent='⏳ Envoi...';btn.disabled=true;
+  try{
+    const ts=Date.now();
+    const pdfPath=user.id+'/'+ts+'_livre.pdf';
+    const extPath=user.id+'/'+ts+'_extrait.pdf';
+    // Upload extrait (public)
+    setProgress(20,'📤 Upload de l\'extrait...');
+    const extUrl=await uploadFile(extFile,'extraits',extPath);
+    // Upload livre complet (privé)
+    setProgress(60,'📤 Upload du livre complet...');
+    await uploadFile(pdfFile,'livres',pdfPath);
+    setProgress(80,'💾 Enregistrement...');
+    const livres=await dbq('livres','POST',{titre:t,description:d,genre:g,prix_fcfa:p,auteur_id:user.id,statut:'en_attente',extrait_url:extUrl,fichier_url:pdfPath});
+    setProgress(100,'✅ Terminé !');
+    const did=await matcher(livres[0]);
+    document.getElementById('share-url').textContent=location.href.split('#')[0]+'#duel-'+(did||'attente');
+    showM('m-share');
+  }catch(e){toast('Erreur : '+e.message,'err')}
+  finally{
+    if(document.getElementById('pub-btn')){document.getElementById('pub-btn').textContent='⚔️ Soumettre au duel';document.getElementById('pub-btn').disabled=false}
+    const div=document.getElementById('upload-progress');if(div)div.style.display='none';
+  }
+}
+
+async function matcher(livre){
+  try{
+    const adv=await dbq('livres','GET',null,'?statut=eq.en_attente&auteur_id=neq.'+user.id+'&limit=1');
+    if(adv&&adv.length){
+      const fin=new Date(Date.now()+7*24*60*60*1000).toISOString();
+      const duels=await dbq('duels','POST',{livre_a_id:livre.id,livre_b_id:adv[0].id,date_fin:fin,statut:'en_cours'});
+      await dbq('livres','PATCH',{statut:'en_duel'},'?id=in.('+livre.id+','+adv[0].id+')');
+      toast('⚔️ Duel créé ! Partage ton lien !');return duels[0]?.id;
+    }else{toast('⏳ En attente d\'un adversaire...');return null}
+  }catch(e){return null}
+}
+
+async function renderPro(){
+  const el=document.getElementById('pro-c');
+  if(!user){el.innerHTML=`<div class="empty">🔐<br>Connecte-toi pour voir ton profil<br><button class="btn bgold" style="margin:10px auto;max-width:200px" onclick="showM('m-log')">Se connecter</button></div>`;return}
+  if(!profil){await loadPro();if(!profil){el.innerHTML=`<div class="empty">🔐<br>Session expirée<br><button class="btn bgold" style="margin:10px auto;max-width:200px" onclick="relogin()">Se reconnecter</button></div>`;return}}
+  el.innerHTML=`
+    <div style="background:linear-gradient(135deg,var(--sur),var(--bg));padding:26px 16px;text-align:center;border-bottom:1px solid var(--brd)">
+      <div style="width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,#f5c842,#a855f7);display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 11px;border:3px solid #f5c84244">${(profil.nom||'?')[0].toUpperCase()}</div>
+      <div style="font-size:18px;font-weight:800;margin-bottom:3px">${profil.nom}</div>
+      <div style="color:var(--mut);font-size:12px;margin-bottom:9px">${user.email}</div>
+      <span style="background:#f5c84222;color:#f5c842;border:1px solid #f5c84244;padding:4px 12px;border-radius:99px;font-size:10px;font-weight:700;letter-spacing:1px">${profil.est_auteur?'✍️ AUTEUR':'📖 LECTEUR'}</span>
+      <br><button style="background:#e84a5f22;color:#e84a5f;border:1px solid #e84a5f44;padding:8px 18px;border-radius:99px;cursor:pointer;font-weight:700;font-size:12px;margin-top:13px" onclick="deconnecter()">Se déconnecter</button>
+    </div>
+    <div class="sec" style="padding-bottom:20px">
+      <div class="stitle" style="margin-top:10px">📊 Mes statistiques</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="sc"><div class="sn" id="my-a">...</div><div class="sl">Achats effectués</div></div>
+        <div class="sc"><div class="sn" id="my-l">...</div><div class="sl">Livres publiés</div></div>
+      </div>
+      ${profil.est_auteur?`<div id="my-liv" style="margin-top:14px"><span class="spin"></span></div>`:`<button class="btn bgold" style="margin-top:14px" onclick="activerAuteur()">✍️ Devenir auteur</button>`}
+    </div>`;
+  loadProStats();
+}
+
+async function loadProStats(){
+  try{
+    const[a,l]=await Promise.all([dbq('achats','GET',null,'?acheteur_id=eq.'+user.id+'&select=id'),dbq('livres','GET',null,'?auteur_id=eq.'+user.id+'&select=*')]);
+    const aE=document.getElementById('my-a'),lE=document.getElementById('my-l');
+    if(aE)aE.textContent=a.length;if(lE)lE.textContent=l.length;
+    if(profil.est_auteur){
+      const ml=document.getElementById('my-liv');if(!ml)return;
+      if(!l.length){ml.innerHTML=`<div class="empty" style="padding:20px">📖<br>Aucun livre publié</div>`;return}
+      ml.innerHTML=l.map(x=>{const su=location.href.split('#')[0]+'#livre-'+x.id;return`<div style="background:var(--card);border:1px solid var(--brd);border-radius:13px;padding:13px;margin-bottom:10px"><div style="display:flex;gap:11px;align-items:center;margin-bottom:10px"><div style="font-size:28px">📗</div><div style="flex:1"><div style="font-weight:700;font-size:13px">${x.titre}</div><div style="color:var(--mut);font-size:11px">${x.genre||''} · ${(x.prix_fcfa||0).toLocaleString()} FCFA</div><span style="background:${x.statut==='en_duel'?'#2ecc8a22':'#f5c84222'};color:${x.statut==='en_duel'?'#2ecc8a':'#f5c842'};padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700">${x.statut==='en_duel'?'⚔️ EN DUEL':'⏳ EN ATTENTE'}</span></div></div><div style="background:#ffffff06;border-radius:9px;padding:9px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;color:var(--mut)">🔗 Lien de partage</span><button onclick="copyTxt('${su}')" style="background:#f5c84222;color:#f5c842;border:1px solid #f5c84244;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;cursor:pointer">Copier</button></div></div>`}).join('');
+    }
+  }catch(e){}
+  // Charger les achats de l'utilisateur
+  loadMesAchats();
+}
+
+async function loadMesAchats(){
+  try{
+    var achats=await dbq('achats','GET',null,'?acheteur_id=eq.'+user.id+'&select=*,livre:livres(titre,auteur_id,fichier_url,prix_fcfa)&order=created_at.desc');
+    var el=document.getElementById('mes-achats-section');
+    if(!el)return;
+    if(!achats||achats.length===0){
+      el.innerHTML='<div class="empty" style="padding:20px">&#128722;<br>Aucun achat pour le moment</div>';
+      return;
+    }
+    // Attache les événements de téléchargement
+    setTimeout(function(){
+      document.querySelectorAll('.dl-btn').forEach(function(btn){
+        btn.onclick=function(){telechargerLivre(this.getAttribute('data-path'))};
+      });
+    },100);
+    el.innerHTML=achats.map(function(a){
+      var livre=a.livre||{};
+      var confirme=a.statut==='confirme';
+      return '<div style="background:var(--card);border:1px solid var(--brd);border-radius:13px;padding:13px;margin-bottom:10px">'+
+        '<div style="display:flex;gap:11px;align-items:center">'+
+          '<div style="font-size:28px">&#128215;</div>'+
+          '<div style="flex:1">'+
+            '<div style="font-weight:700;font-size:13px">'+(livre.titre||'Livre')+'</div>'+
+            '<div style="color:var(--mut);font-size:11px">'+(a.montant||0).toLocaleString()+' FCFA</div>'+
+            '<span style="background:'+(confirme?'#2ecc8a22':'#f5c84222')+';color:'+(confirme?'#2ecc8a':'#f5c842')+';padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700">'+
+              (confirme?'✅ Confirmé':'⏳ En attente de confirmation')+
+            '</span>'+
+          '</div>'+
+          (confirme&&livre.fichier_url?
+            '<button data-path="'+livre.fichier_url+'" class="dl-btn" style="background:linear-gradient(135deg,#2ecc8a,#1ab870);color:#fff;border:none;padding:8px 12px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer">&#128229; Télécharger</button>'
+            :'')
+        +'</div>'+
+      '</div>';
+    }).join('');
+  }catch(e){}
+}
+
+async function telechargerLivre(cheminFichier){
+  try{
+    toast('⏳ Génération du lien...');
+    // Génère un lien signé valable 1 heure
+    var res=await fetch(BASE+'/storage/v1/object/sign/livres/'+cheminFichier,{
+      method:'POST',
+      headers:{'apikey':KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json'},
+      body:JSON.stringify({expiresIn:3600})
+    });
+    var data=await res.json();
+    if(data.signedURL){
+      var lien=BASE+data.signedURL;
+      window.open(lien,'_blank');
+      toast('✅ Téléchargement lancé !');
+    }else{
+      toast('Erreur : lien indisponible','err');
+    }
+  }catch(e){toast('Erreur : '+e.message,'err')}
+}
+
+async function activerAuteur(){
+  try{
+    // Essaie de mettre à jour le profil existant
+    const res=await dbq('profils','PATCH',{est_auteur:true},'?id=eq.'+user.id);
+    // Si pas de profil existant, on en crée un
+    if(!res||res.length===0){
+      await dbq('profils','POST',{id:user.id,nom:user.email.split('@')[0],email:user.email,est_auteur:true,score_popularite:0});
+    }
+    await loadPro();
+    if(profil)profil.est_auteur=true;
+    toast('✍️ Tu es maintenant auteur !');
+    renderPub();renderPro();
+  }catch(e){toast('Erreur : '+e.message,'err')}
+}
+
+function toggleChk(){
+  isAuteur=!isAuteur;
+  document.getElementById('chkbox').classList.toggle('on',isAuteur);
+  const d=document.getElementById('chkdot');d.classList.toggle('on',isAuteur);d.textContent=isAuteur?'✓':'';
+}
+
+async function inscrire(){
+  const nom=document.getElementById("r-nom").value.trim();
+  const email=document.getElementById("r-email").value.trim();
+  const pass=document.getElementById("r-pass").value;
+  if(!nom||!email||!pass){toast("Remplis tous les champs !","err");return}
+  if(pass.length<8){toast("Mot de passe trop court (min 8 car.)","err");return}
+  try{
+    const d=await req("/auth/v1/signup","POST",{email,password:pass,data:{nom,est_auteur:isAuteur}});
+    if(!d.access_token){hideM("m-reg");toast("📧 Verifie ton email pour confirmer");return}
+    tok=d.access_token;user=d.user;
+    localStorage.setItem("bd_s",JSON.stringify({t:tok,rt:d.refresh_token||"",u:user}));
+    try{
+      await dbq("profils","POST",{id:user.id,nom:nom,email:email,est_auteur:isAuteur,score_popularite:0});
+    }catch(e){
+      try{await dbq("profils","PATCH",{nom:nom,est_auteur:isAuteur},"?id=eq."+user.id)}catch(e2){}
+    }
+    await loadPro();hideM("m-reg");showUI();go("accueil");
+    toast("🎉 Bienvenue "+nom.split(" ")[0]+" !");
+  }catch(e){toast(e.message,"err")}
+}
+
+async function connecter(){
+  const email=document.getElementById('l-email').value.trim();
+  const pass=document.getElementById('l-pass').value;
+  if(!email||!pass){toast('Remplis tous les champs !','err');return}
+  try{
+    const d=await req('/auth/v1/token?grant_type=password','POST',{email,password:pass});
+    tok=d.access_token;user=d.user;localStorage.setItem('bd_s',JSON.stringify({t:tok,rt:d.refresh_token||'',u:user}));
+    await loadPro();hideM('m-log');showUI();go('accueil');
+    toast('👋 Bienvenue '+(profil?.nom?.split(' ')[0]||'')+' !');
+  }catch(e){toast('Email ou mot de passe incorrect','err')}
+}
+
+async function deconnecter(){
+  try{await req('/auth/v1/logout','POST',null,true)}catch(e){}
+  localStorage.removeItem('bd_s');user=null;profil=null;tok=null;
+  document.getElementById('topnav').style.display='none';document.getElementById('bnav').style.display='none';
+  showPage('landing');toast('À bientôt 👋');
+}
+
+async function envoyerReset(){
+  const email=document.getElementById('reset-email').value.trim();
+  if(!email){toast('Entre ton email !','err');return}
+  try{
+    await req('/auth/v1/recover','POST',{email});
+    hideM('m-reset');
+    toast('📧 Lien envoyé ! Vérifie ton email.');
+  }catch(e){toast('Erreur : '+e.message,'err')}
+}
+
+function copyTxt(t){if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>toast('🔗 Lien copié !')).catch(()=>fb(t))}else fb(t)}
+function copyLink(){copyTxt(document.getElementById('share-url').textContent)}
+function fb(t){const e=document.createElement('textarea');e.value=t;document.body.appendChild(e);e.select();document.execCommand('copy');document.body.removeChild(e);toast('🔗 Lien copié !')}
+function showM(id){document.getElementById(id).classList.add('on')}
+function hideM(id){document.getElementById(id).classList.remove('on')}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('on')}));
+function toast(msg,type){const t=document.getElementById('TT');t.textContent=msg;t.className='toast on'+(type==='err'?' err':'');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('on'),3500)}
+init();
+</script>
+</body>
+</html>
